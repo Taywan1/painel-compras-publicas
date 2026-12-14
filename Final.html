@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compras Públicas · Painel de consultas</title>
+<meta name="description" content="Painel interativo com os resultados das consultas SQL do trabalho de Banco de Dados I (Compras Públicas, Base dos Dados, BigQuery).">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Compras Públicas · Painel de consultas</h1>
+  <p>Banco de Dados I · IF Sudeste MG, Campus Barbacena · Dados: Base dos Dados (Compras.gov.br), consultados no Google BigQuery</p>
+</header>
+<nav role="tablist" aria-label="Visões do painel">
+  <button role="tab" aria-selected="true" data-tab="orgaos">Órgãos</button>
+  <button role="tab" aria-selected="false" data-tab="fornecedores">Fornecedores</button>
+  <button role="tab" aria-selected="false" data-tab="porte">Porte do fornecedor</button>
+  <button role="tab" aria-selected="false" data-tab="ufs">Unidades da Federação</button>
+  <button role="tab" aria-selected="false" data-tab="modalidades">Modalidades</button>
+  <button role="tab" aria-selected="false" data-tab="itens">Itens sem resultado</button>
+</nav>
+<main>
+
+<section class="panel" id="p-orgaos">
+  <div class="grid">
+    <div class="card">
+      <h2>Filtros</h2>
+      <label for="o-busca">Buscar órgão</label>
+      <input type="text" id="o-busca" placeholder="Ex.: universidade">
+      <label for="o-min">Mínimo de contratações: <span class="val" id="o-minv">0</span></label>
+      <input type="range" id="o-min" min="0" max="1600" step="50" value="0">
+      <label for="o-ord">Ordenar por</label>
+      <select id="o-ord"><option value="qtd-desc">Contratações (maior primeiro)</option><option value="qtd-asc">Contratações (menor primeiro)</option><option value="nome">Nome do órgão</option></select>
+      <label for="o-lim">Quantidade da tabela</label>
+      <select id="o-lim"><option value="5">5 registros</option><option value="10" selected>10 registros</option><option value="20">20 registros</option></select>
+      <p class="note">Consulta 10 · contratações de 2025 em MG por órgão (LIMIT 20).</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h2>Contratações por órgão (MG, 2025)</h2><div class="chartbox"><canvas id="c-orgaos"></canvas></div></div>
+      <div class="card"><div class="tablewrap"><table id="t-orgaos"></table></div>
+        <details><summary>Ver SQL</summary><button class="copy" data-sql="sql-orgaos">Copiar SQL</button><pre id="sql-orgaos"></pre></details></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-fornecedores" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Filtros</h2>
+      <label>Métrica do gráfico</label>
+      <div class="opt"><input type="radio" name="f-met" id="f-valor" value="valor" checked><label for="f-valor" style="margin:0">Valor homologado (R$ milhões)</label></div>
+      <div class="opt"><input type="radio" name="f-met" id="f-qtd" value="qtd"><label for="f-qtd" style="margin:0">Nº de resultados informados</label></div>
+      <label for="f-busca">Buscar fornecedor</label>
+      <input type="text" id="f-busca" placeholder="Ex.: engenharia">
+      <label for="f-ord">Ordenar por</label>
+      <select id="f-ord"><option value="valor-desc">Valor (maior primeiro)</option><option value="valor-asc">Valor (menor primeiro)</option><option value="qtd-desc">Resultados (maior primeiro)</option><option value="nome">Nome</option></select>
+      <label for="f-lim">Quantidade da tabela</label>
+      <select id="f-lim"><option value="5">5 registros</option><option value="10" selected>10 registros</option><option value="20">20 registros</option></select>
+      <p class="note">Consulta 9 · resultados informados de 2025 em MG por fornecedor (LIMIT 20).</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h2 id="f-titulo">Valor homologado por fornecedor</h2><div class="chartbox"><canvas id="c-fornecedores"></canvas></div></div>
+      <div class="card"><div class="tablewrap"><table id="t-fornecedores"></table></div>
+        <details><summary>Ver SQL</summary><button class="copy" data-sql="sql-fornecedores">Copiar SQL</button><pre id="sql-fornecedores"></pre></details></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-porte" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Filtros</h2>
+      <label>Métrica do gráfico</label>
+      <div class="opt"><input type="radio" name="p-met" id="p-res" value="res" checked><label for="p-res" style="margin:0">Resultados informados</label></div>
+      <div class="opt"><input type="radio" name="p-met" id="p-forn" value="forn"><label for="p-forn" style="margin:0">Fornecedores distintos</label></div>
+      <p class="note">Relatório R1 · consolidação por porte de fornecedor, resultados informados de 2025 em MG.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h2 id="p-titulo">Resultados informados por porte</h2><div class="chartbox"><canvas id="c-porte"></canvas></div></div>
+      <div class="card"><div class="tablewrap"><table id="t-porte"></table></div>
+        <details><summary>Ver SQL</summary><button class="copy" data-sql="sql-porte">Copiar SQL</button><pre id="sql-porte"></pre></details></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-ufs" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Filtros</h2>
+      <label for="u-lim">Quantidade da tabela</label>
+      <select id="u-lim"><option value="5">5 registros</option><option value="10" selected>10 registros</option><option value="20">20 registros</option></select>
+      <div class="opt"><input type="checkbox" id="u-mg" checked><label for="u-mg" style="margin:0">Destacar MG</label></div>
+      <p class="note">Relatório R2 · UFs com mais contratações em 2025 (LIMIT 20).</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h2>Contratações por UF (2025)</h2><div class="chartbox"><canvas id="c-ufs"></canvas></div></div>
+      <div class="card"><div class="tablewrap"><table id="t-ufs"></table></div>
+        <details><summary>Ver SQL</summary><button class="copy" data-sql="sql-ufs">Copiar SQL</button><pre id="sql-ufs"></pre></details></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-modalidades" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Filtros</h2>
+      <label>Métrica do gráfico</label>
+      <div class="opt"><input type="radio" name="m-met" id="m-qtd" value="qtd" checked><label for="m-qtd" style="margin:0">Contratações</label></div>
+      <div class="opt"><input type="radio" name="m-met" id="m-valor" value="valor"><label for="m-valor" style="margin:0">Valor estimado (R$ bilhões)</label></div>
+      <p class="note">Consulta validada no BigQuery · contratações de 2025 em Minas Gerais por modalidade.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h2 id="m-titulo">Contratações por modalidade (MG, 2025)</h2><div class="chartbox"><canvas id="c-modalidades"></canvas></div></div>
+      <div class="card"><div class="tablewrap"><table id="t-modalidades"></table></div>
+        <details><summary>Ver SQL</summary><button class="copy" data-sql="sql-modalidades">Copiar SQL</button><pre id="sql-modalidades"></pre></details></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-itens" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Filtros</h2>
+      <label for="i-busca">Buscar na descrição</label>
+      <input type="text" id="i-busca" placeholder="Ex.: material">
+      <label for="i-ord">Ordenar por</label>
+      <select id="i-ord"><option value="qtd-desc">Quantidade (maior primeiro)</option><option value="qtd-asc">Quantidade (menor primeiro)</option><option value="desc">Descrição</option></select>
+      <label for="i-lim">Quantidade da tabela</label>
+      <select id="i-lim"><option value="5">5 registros</option><option value="10" selected>10 registros</option><option value="20">20 registros</option></select>
+      <p class="note" id="i-cont"></p>
+      <p class="note">Relatório R3 · itens de contratações de 2025 em MG sem resultado registrado (LIMIT 20).</p>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="tablewrap"><table id="t-itens"></table></div>
+        <details><summary>Ver SQL</summary><button class="copy" data-sql="sql-itens">Copiar SQL</button><pre id="sql-itens"></pre></details></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="chart.umd.js"></script>
+<script src="app.js" defer></script>
+</body>
+</html>
